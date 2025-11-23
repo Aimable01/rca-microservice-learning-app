@@ -1,93 +1,255 @@
-# rca-microservice-learning-app
+# E-Commerce Platform - Microservices Demo
 
+A comprehensive Docker-based e-commerce platform demonstrating microservices architecture using Java Spring Boot and React.js.
 
+## 🏗️ Architecture
 
-## Getting started
+This project demonstrates how to build a scalable microservices architecture that can start with a single service and grow into multiple services.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Container Orchestration Options
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+This platform supports **three orchestration approaches** for different use cases:
 
-## Add your files
+1. **Docker Compose** - Local development, single-host deployment
+   - See `docker-compose.yml` and `DOCKER_COMPOSE.md`
+   
+2. **Docker Swarm** - Simple multi-node orchestration
+   - See `docker-stack.yml` and `DOCKER_SWARM.md`
+   
+3. **Kubernetes** - Production-grade, enterprise orchestration
+   - See `k8s/` directory and `KUBERNETES.md`
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🛠️ Technologies Used
+
+### Backend
+- **Java 21** - Modern Java features
+- **Spring Boot 3.2** - Rapid application development
+- **Spring Data JPA** - Data persistence layer
+- **PostgreSQL** - Relational database
+- **Flyway** - Database migrations
+- **Lombok** - Boilerplate code reduction
+- **Swagger/OpenAPI** - API documentation
+- **Docker** - Containerization
+
+### Frontend
+- **React 18** - Modern UI library
+- **Bootstrap 5** - CSS framework
+- **Axios** - HTTP client
+- **React Router** - Client-side routing
+- **Docker** - Containerization
+
+### DevOps
+- **Docker Compose** - Multi-container orchestration
+- **Docker Swarm** - Multi-node orchestration
+- **Kubernetes** - Production-grade orchestration
+- **Nginx** - Web server and reverse proxy
+- **Health Checks** - Service monitoring
+
+### Phase 1: Single Service (Current)
+- **Product Catalog Service**: Product management, categories, search
+- **React Frontend**: Product browsing and management interface
+
+### Future Microservices (Ready for Implementation)
+- **User Service**: Authentication, user profiles, preferences
+- **Order Service**: Shopping cart, order management, order history
+- **Payment Service**: Payment processing, billing, invoicing
+- **Inventory Service**: Stock management, availability tracking
+- **Notification Service**: Email notifications, alerts, messaging
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Docker and Docker Compose
+- Java 21+ (for local development)
+- Node.js 18+ (for local development)
+
+### Option 1: Docker Compose (Local Development)
+```bash
+# Clone and navigate to project
+git clone <repository-url>
+cd devop-app
+
+# Start all services
+docker compose up -d
+
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```
+
+### Option 2: Docker Swarm (Multi-Node)
+```bash
+# Initialize swarm
+docker swarm init
+
+# Deploy stack
+docker stack deploy -c docker-stack.yml devop-app
+
+# View services
+docker service ls
+```
+
+### Option 3: Kubernetes (Production)
+```bash
+# Setup local cluster (minikube/kind)
+minikube start
+
+# Deploy to Kubernetes
+kubectl apply -k k8s/environments/dev
+
+# View pods
+kubectl get pods -n ecommerce-dev
+```
+
+See detailed guides:
+- `DOCKER_COMPOSE.md` - Docker Compose commands
+- `DOCKER_SWARM.md` - Swarm operations
+- `KUBERNETES.md` - Kubernetes deployment
+
+### Local Development
+```bash
+# Backend (Spring Boot)
+cd backend
+./mvnw spring-boot:run
+
+# Frontend (React)
+cd frontend
+npm install
+npm start
+```
+
+## 📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/mwizerwa77/rca-microservice-learning-app.git
-git branch -M main
-git push -uf origin main
+devop-app/
+├── backend/                 # Spring Boot Product Service
+│   ├── src/
+│   ├── Dockerfile
+│   └── pom.xml
+├── frontend/               # React Frontend
+│   ├── src/
+│   ├── Dockerfile
+│   └── package.json
+├── k8s/                    # Kubernetes manifests
+│   ├── base/              # Base resources
+│   ├── backend/           # Backend K8s resources
+│   ├── frontend/          # Frontend K8s resources
+│   ├── postgres/          # PostgreSQL StatefulSet
+│   ├── redis/             # Redis deployment
+│   ├── ingress/           # Ingress configuration
+│   └── environments/      # Dev/Prod overlays
+├── docker-compose.yml      # Docker Compose setup
+├── docker-stack.yml       # Docker Swarm stack
+├── .env.example           # Environment variables
+├── DOCKER_COMPOSE.md      # Compose command reference
+├── DOCKER_SWARM.md        # Swarm operations guide
+├── DOCKER_NETWORKING.md   # Networking explained
+├── DOCKER_VOLUMES.md      # Storage explained
+├── KUBERNETES.md          # K8s deployment guide
+└── README.md
 ```
 
-## Integrate with your tools
+## 🔧 Services
 
-- [ ] [Set up project integrations](https://gitlab.com/mwizerwa77/rca-microservice-learning-app/-/settings/integrations)
+### Product Catalog Service (Port 8080)
+- **GET** `/api/products` - List all products
+- **GET** `/api/products/{id}` - Get product by ID
+- **POST** `/api/products` - Create new product
+- **PUT** `/api/products/{id}` - Update product
+- **DELETE** `/api/products/{id}` - Delete product
+- **GET** `/api/categories` - List all categories
+- **GET** `/swagger-ui.html` - **Swagger UI Documentation**
+- **GET** `/api-docs` - OpenAPI JSON specification
 
-## Collaborate with your team
+### React Frontend (Port 3000)
+- Product listing with search and filtering
+- Product detail view
+- Admin interface for product management
+- Responsive design
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## 🐳 Docker Configuration
 
-## Test and Deploy
+Each service has its own Dockerfile optimized for production:
+- **Backend**: Multi-stage build with JVM optimization
+- **Frontend**: Nginx-based production build
+- **Database**: PostgreSQL with persistent volumes
 
-Use the built-in continuous integration in GitLab.
+## 🔄 Microservices Migration Path
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+1. **Current**: Monolithic product service
+2. **Phase 2**: Extract User Service
+3. **Phase 3**: Extract Order Service
+4. **Phase 4**: Extract Payment Service
+5. **Phase 5**: Add API Gateway and Service Discovery
 
-***
+## 📚 Learning Objectives
 
-# Editing this README
+- Docker containerization best practices
+- Multi-container application orchestration
+- Spring Boot REST API development
+- React.js frontend development
+- Database integration with Docker
+- Environment configuration management
+- Microservices architecture patterns
+- **API Documentation with Swagger/OpenAPI**
+- **Interactive API testing and exploration**
+- **Lombok for clean, boilerplate-free code**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 🛠️ Development
 
-## Suggestions for a good README
+### Adding New Services
+1. Create new service directory
+2. Add Dockerfile
+3. Update docker-compose.yml
+4. Configure service communication
+5. Update frontend to consume new APIs
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Database Migrations
+```bash
+# Access database
+docker-compose exec postgres psql -U ecommerce -d ecommerce
 
-## Name
-Choose a self-explaining name for your project.
+# Run migrations
+docker-compose exec backend ./mvnw flyway:migrate
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 📊 Monitoring
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- **Application Logs**: `docker-compose logs -f [service-name]`
+- **Database**: Access via `localhost:5432`
+- **Health Checks**: Built into each service
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## 📖 API Documentation
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+The backend includes comprehensive API documentation powered by Swagger UI:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **OpenAPI JSON**: http://localhost:8080/api-docs
+- **Health Check**: http://localhost:8080/actuator/health
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Features:
+- **Interactive API Testing**: Test all endpoints directly from the browser
+- **Request/Response Examples**: See sample data for all operations
+- **Parameter Documentation**: Detailed descriptions of all parameters
+- **Response Codes**: Complete list of possible HTTP status codes
+- **Schema Definitions**: Detailed data models for all DTOs
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### API Endpoints:
+- **Products**: Full CRUD operations with search and filtering
+- **Categories**: Category management with validation
+- **Search**: Advanced search capabilities
+- **Pagination**: Built-in pagination support
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## 🤝 Contributing
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+This project is designed for educational purposes. Feel free to:
+- Add new microservices
+- Implement additional features
+- Improve Docker configurations
+- Add monitoring and logging
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## 📄 License
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+MIT License - Feel free to use for educational purposes.
