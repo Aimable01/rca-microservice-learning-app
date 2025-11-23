@@ -32,7 +32,7 @@ public class ProductController {
     private ProductService productService;
     
     @GetMapping
-    @Operation(summary = "Get all products", description = "Retrieve a paginated list of products with optional search and filtering")
+    @Operation(summary = "Get all products with pagination", description = "Retrieve a paginated list of products with optional search and filtering")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Successfully retrieved products",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ProductDto.class))),
