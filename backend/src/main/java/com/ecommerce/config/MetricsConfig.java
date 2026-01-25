@@ -2,7 +2,6 @@ package com.ecommerce.config;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Counter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.actuate.autoconfigure.metrics.MeterRegistryCustomizer;
@@ -13,9 +12,6 @@ import org.springframework.boot.actuate.autoconfigure.metrics.MeterRegistryCusto
  */
 @Configuration
 public class MetricsConfig {
-
-    @Autowired
-    private MeterRegistry meterRegistry;
 
     /**
      * Customize meter registry with common tags
@@ -33,7 +29,7 @@ public class MetricsConfig {
      * These will be available in Prometheus even if no requests have been made
      */
     @Bean
-    public Counter productCreatedCounter() {
+    public Counter productCreatedCounter(MeterRegistry meterRegistry) {
         return Counter.builder("products.created")
             .description("Total number of products created")
             .tag("service", "product-service")
@@ -41,7 +37,7 @@ public class MetricsConfig {
     }
 
     @Bean
-    public Counter productViewedCounter() {
+    public Counter productViewedCounter(MeterRegistry meterRegistry) {
         return Counter.builder("products.viewed")
             .description("Total number of product views")
             .tag("service", "product-service")
@@ -49,24 +45,10 @@ public class MetricsConfig {
     }
 
     @Bean
-    public Counter categoryCreatedCounter() {
+    public Counter categoryCreatedCounter(MeterRegistry meterRegistry) {
         return Counter.builder("categories.created")
             .description("Total number of categories created")
             .tag("service", "product-service")
             .register(meterRegistry);
-    }
-
-    /**
-     * Register JVM and application metrics
-     * These provide baseline metrics even without traffic
-     */
-    @Bean
-    public void registerApplicationMetrics() {
-        // These metrics are automatically registered by Spring Boot Actuator
-        // but we ensure they're available by referencing them
-        
-        // JVM metrics are auto-registered
-        // HTTP metrics are auto-registered when requests are made
-        // Database connection pool metrics (HikariCP) are auto-registered
     }
 }
