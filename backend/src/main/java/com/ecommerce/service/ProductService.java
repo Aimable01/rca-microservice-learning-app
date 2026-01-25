@@ -5,6 +5,10 @@ import com.ecommerce.entity.Category;
 import com.ecommerce.entity.Product;
 import com.ecommerce.repository.CategoryRepository;
 import com.ecommerce.repository.ProductRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import io.micrometer.core.instrument.Timer.Sample;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,6 +29,37 @@ public class ProductService {
     @Autowired
     private CategoryRepository categoryRepository;
     
+    // Metrics
+    private final Counter productCreatedCounter;
+    private final Counter productUpdatedCounter;
+    private final Counter productViewedCounter;
+    private final Timer productQueryTimer;
+    private final MeterRegistry meterRegistry;
+    
+    @Autowired
+    public ProductService(MeterRegistry meterRegistry) {
+        this.meterRegistry = meterRegistry;
+        this.productCreatedCounter = Counter.builder("products.created")
+            .description("Total number of products created")
+            .tag("service", "product-service")
+            .register(meterRegistry);
+        
+        this.productUpdatedCounter = Counter.builder("products.updated")
+            .description("Total number of products updated")
+            .tag("service", "product-service")
+            .register(meterRegistry);
+        
+        this.productViewedCounter = Counter.builder("products.viewed")
+            .description("Total number of product views")
+            .tag("service", "product-service")
+            .register(meterRegistry);
+        
+        this.productQueryTimer = Timer.builder("products.query.duration")
+            .description("Product query execution time")
+            .tag("service", "product-service")
+            .register(meterRegistry);
+    }
+    
     public List<ProductDto> getAllProducts() {
         return productRepository.findByIsActiveTrue()
                 .stream()
@@ -38,9 +73,16 @@ public class ProductService {
     }
     
     public Optional<ProductDto> getProductById(Long id) {
-        return productRepository.findById(id)
-                .filter(Product::getIsActive)
-                .map(this::convertToDto);
+        Sample sample = Timer.start(meterRegistry);
+        try {
+            Optional<ProductDto> result = productRepository.findById(id)
+                    .filter(Product::getIsActive)
+                    .map(this::convertToDto);
+            result.ifPresent(dto -> productViewedCounter.increment());
+            return result;
+        } finally {
+            sample.stop(productQueryTimer);
+        }
     }
     
     public List<ProductDto> getProductsByCategory(Long categoryId) {
@@ -94,6 +136,7 @@ public class ProductService {
                 .build();
         
         Product savedProduct = productRepository.save(product);
+        productCreatedCounter.increment();
         return convertToDto(savedProduct);
     }
     
@@ -125,6 +168,7 @@ public class ProductService {
                     }
                     
                     Product updatedProduct = productRepository.save(existingProduct);
+                    productUpdatedCounter.increment();
                     return convertToDto(updatedProduct);
                 });
     }
